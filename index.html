@@ -135,7 +135,7 @@ input.date-input{width:140px;max-width:100%;cursor:pointer;min-height:36px;paddi
 .cal-day{font-size:13px;cursor:pointer;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;margin:1px auto}
 .cal-day:hover{background:#fef6e8}.cal-day.today{background:#fef6e8;color:#f5a623;font-weight:600;border:1.5px solid #f5a623}
 .cal-day.sel{background:#f5a623;color:#fff}.cal-day.dis{color:#ccc;pointer-events:none}.cal-day.emp{pointer-events:none}
-.cal-x{display:flex;gap:6px;padding:8px 0 0;border-top:1px solid #eee;margin-top:6px}
+.cal-x{display:flex;flex-direction:column;gap:6px;padding:8px 0 0;border-top:1px solid #eee;margin-top:6px}
 .cal-x button{flex:1;padding:6px 0;border:1px solid #d0d0d0;border-radius:6px;background:#fff;font-size:12px;color:#555}
 .cal-x button.on{border-color:#f5a623;background:#fef6e8;color:#f5a623;font-weight:700}
 
@@ -296,15 +296,14 @@ function renderNew(){renderForm()}
 function renderEx(){renderForm()}
 function renderForm(){var ex=S.type==='exist';
  $(ex?'secEx':'secNew').innerHTML='<div class="card calc"><h2>견적 계산기</h2>'+
+ '<div class="period-section"><div class="period-label">이용 기간과 사용 시작일을 입력해 주세요</div><div class="period-row">'+
+ '<div class="date-group"><span class="date-group-label">이용 기간</span><input type="number" id="nMonths" min="1" placeholder="0" style="width:64px;text-align:center" oninput="nwPeriod(this.value)"><span style="font-size:13px;color:#666">개월</span></div>'+
+ '<div class="date-group"><span class="date-group-label">사용 시작일</span><div class="date-input-wrap"><input type="text" class="date-input" id="nStart" placeholder="연 / 월 / 일" readonly onclick="openStartCal(this,event)"></div></div></div>'+
+ '<div class="period-end" id="nEndBox" style="display:none"><span style="color:#999">→</span><span>종료일 :</span><strong id="nEnd"></strong><span id="nEff" style="margin-left:auto"></span></div></div>'+
  '<div class="tblw"><table><thead><tr><th style="width:30%">제품</th><th class="c" style="width:20%">이용 개월 수</th><th class="c" style="width:20%">학생 수</th><th class="n" style="width:22%">총액</th><th style="width:8%"></th></tr></thead><tbody id="nRows"></tbody>'+
  '<tfoot><tr class="divider"><td colspan="3" style="font-size:15px;font-weight:500">합계</td><td class="n"><span class="gtotal" id="nGrand">0원</span></td><td></td></tr></tfoot></table></div>'+
  '<button class="add-dash" onclick="nwAddRow()">+ 제품 추가</button>'+
- '<div class="info" style="margin:4px 0 0;font-size:14.5px"><b style="font-size:15.5px">여름방학 무료 제공 안내</b><br>아래 조건을 충족하면 1개월을 무료로 추가해 드려요.<br>① 4개월 이상 구매 &nbsp;② 사용 종료일이 7월 1일 이후<br><div style="height:8px"></div>'+
- '<a href="#" onclick="tglCalc(event)" id="nCalcT" style="color:#e0911a;font-weight:500;text-decoration:underline">이곳을 클릭해 사용 종료일을 확인해 보세요 ▾</a>'+
- '<div id="nCalcBody" style="display:none;margin-top:10px;background:#fff;border-radius:8px;padding:12px"><div class="period-label">종료일 계산해 보기 <span style="color:#999;font-weight:400">(견적에는 반영되지 않아요)</span></div><div class="period-row">'+
- '<div class="date-group"><span class="date-group-label">시작일</span><div class="date-input-wrap"><input type="text" class="date-input" id="nStart" placeholder="연 / 월 / 일" readonly onclick="openStartCal(this,event)"></div></div>'+
- '<div class="date-group"><span class="date-group-label">구매 기간</span><input type="number" id="nMonths" min="1" placeholder="0" style="width:64px;text-align:center" oninput="nwPeriod(this.value)"><span style="font-size:13px;color:#666">개월</span></div></div>'+
- '<div class="period-end" id="nEndBox" style="display:none"><span style="color:#999">→</span><span>종료일 :</span><strong id="nEnd"></strong><span id="nEff" style="margin-left:auto"></span></div></div></div>'+
+ '<div class="info" style="margin:4px 0 0;font-size:14.5px"><b style="font-size:15.5px">여름방학 무료 제공 안내</b><br>아래 조건을 충족하면 1개월을 무료로 추가해 드려요.<br>① 4개월 이상 구매 &nbsp;② 사용 기간 내 8월이 포함되는 경우<br><span class="sub" style="font-size:12.5px">위에서 이용 기간과 사용 시작일을 입력하면 적용 여부를 바로 확인할 수 있어요.</span></div>'+
  '<hr style="border:none;border-top:1px solid #e0e0e0;margin:12px 0 4px">'+
  '<h2 style="font-size:16px">학급 정보 입력</h2>'+(ex?'<div class="fg" style="margin-bottom:10px"><label>기관 코드</label><input type="text" placeholder="기관 코드를 입력해 주세요" autocomplete="off" value="'+esc(FM().orgCode)+'" oninput="FM().orgCode=this.value"><span class="sub">기관 코드는 LMS 로그인 화면 또는 계정 안내 메일에서 확인할 수 있어요.</span></div><p class="sub" style="font-size:13px;margin-top:-2px">학급명을 직접 입력하고, 구매 수량에 맞게 인원 수와 변경 유형을 선택해 주세요.</p>':'<p class="sub" style="font-size:13px;margin-top:-6px">아래의 정보를 입력해 주시면 보다 빠른 계정 발급이 가능합니다. 구매 수량에 맞게 인원 수를 입력해 주세요.</p>')+
  '<div id="nCls"></div><div id="nNotice"></div><div class="vmsg" id="nMsg"></div>'+
@@ -315,12 +314,12 @@ function renderRows(){var f=FM();$('nRows').innerHTML=f.rows.map(function(r,ri){
   '<td class="c"><input type="number" class="mini" id="nM'+ri+'" min="1" value="'+(r.months||'')+'" oninput="nwM('+ri+',this.value)"></td>'+
   '<td class="c"><input type="number" class="mini" min="0" value="'+r.students+'" oninput="nwS('+ri+',this.value)"></td>'+
   '<td class="n" id="nTot'+ri+'">0원</td><td class="c"><button class="rm" onclick="nwDel('+ri+')">삭제</button></td></tr>'}).join('')}
-function nwAddRow(){FM().rows.push({pi:0,months:1,students:1});renderRows();renderClassTable();updateNew()}
+function nwAddRow(){FM().rows.push({pi:0,months:FM().months||1,students:1});renderRows();renderClassTable();updateNew()}
 function nwDel(ri){FM().rows.splice(ri,1);renderRows();renderClassTable();updateNew()}
 function nwPi(ri,v){FM().rows[ri].pi=v;$('nUp'+ri).innerHTML=upLabel(v);renderClassTable();updateNew()}
-function nwM(ri,v){FM().rows[ri].months=parseInt(v)||0;renderClassTable();updateNew()}
+function nwM(ri,v){FM().rows[ri].months=parseInt(v)||0;FM().rows[ri].mt=true;renderClassTable();updateNew()}
 function nwS(ri,v){FM().rows[ri].students=Math.max(0,parseInt(v)||0);updateNew();var b=$('nStat');if(b)b.innerHTML=statusHtml(cols())}
-function nwPeriod(v){FM().months=parseInt(v)||0;updateNew()}
+function nwPeriod(v){var f=FM();f.months=parseInt(v)||0;if(f.months>0)f.rows.forEach(function(r,ri){r.months=f.months;r.mt=false;var e=$('nM'+ri);if(e)e.value=f.months});renderClassTable();updateNew()}
 function cols(){var seen={},out=[],pm={};FM().rows.forEach(function(r){if(r.months>0){var k=r.pi+'_'+r.months;if(!seen[k]){seen[k]={pi:r.pi,months:r.months,key:k,purchased:0};out.push(seen[k]);(pm[r.pi]=pm[r.pi]||{})[r.months]=1}seen[k].purchased+=r.students}});
  out.sort(function(a,b){return a.pi!==b.pi?a.pi-b.pi:a.months-b.months});out.forEach(function(c){c.show=Object.keys(pm[c.pi]).length>1});return out}
 function colLabel(c){return c.show?PRODUCTS[c.pi].short+' '+c.months+'개월':PRODUCTS[c.pi].short}
@@ -329,24 +328,25 @@ function renderClassTable(){var cs=cols(),f=FM();
  if(!cs.length){$('nCls').innerHTML='<div class="sub" style="text-align:center;padding:24px">위에서 제품을 추가하면 학급 배정 테이블이 표시됩니다.</div>';updateNotice();return}
  var h='<div class="cw"><div class="tblw"><table class="ct"><thead><tr><th style="min-width:100px">학급명</th><th style="min-width:'+(S.type==='exist'?'140':'230')+'px">사용 시작일</th>'+(S.type==='exist'?'<th style="min-width:110px">변경 유형</th>':'')+cs.map(function(c){return '<th><span class="thb" style="background:'+PCOLOR[c.pi]+'">'+colLabel(c)+'</span></th>'}).join('')+(S.type==='exist'?'<th style="min-width:190px">요청사항</th>':'')+'<th></th></tr></thead><tbody>';
  f.classes.forEach(function(c,ci){h+='<tr><td><input type="text" placeholder="예: '+(ci+1)+'학년 1반" value="'+esc(c.name)+'" oninput="FM().classes['+ci+'].name=this.value;updateNotice()"></td>'+
-  '<td class="sd"><div style="display:flex;'+(S.type==='exist'?'flex-direction:column;align-items:flex-start;gap:4px':'align-items:center')+'"><div class="date-input-wrap"><input type="text" class="cd" placeholder="연/월/일" readonly value="'+clsDate(c.start)+'" onclick="openClassCal(this,'+ci+',event)"></div><span id="effw'+ci+'">'+effHtml(c,cs)+'</span></div></td>'+
+  '<td class="sd"><div style="display:flex;'+(S.type==='exist'?'flex-direction:column;align-items:flex-start;gap:4px':'align-items:center')+'"><div class="date-input-wrap"><input type="text" class="cd" placeholder="연/월/일" readonly value="'+clsDate(cst(c))+'" onclick="openClassCal(this,'+ci+',event)"></div><span id="effw'+ci+'">'+effHtml(c,cs)+'</span></div></td>'+
   (S.type==='exist'?'<td style="text-align:left"><div style="margin-bottom:6px"><label class="ckx" style="margin:0"><input type="checkbox"'+(c.ext?' checked':'')+' onchange="FM().classes['+ci+'].ext=this.checked"> 기간 연장</label></div><div><label class="ckx" style="margin:0"><input type="checkbox"'+(c.add?' checked':'')+' onchange="FM().classes['+ci+'].add=this.checked"> 학생 추가</label></div></td>':'')+
   cs.map(function(k){return '<td><input type="number" min="0" placeholder="0" value="'+(c.counts[k.key]||'')+'" oninput="nwCount(this,'+ci+',\''+k.key+'\')"> <span class="sub">명</span></td>'}).join('')+
   (S.type==='exist'?'<td><input type="text" style="width:100%;min-width:170px" placeholder="ex) 김토도 학생 연장" value="'+esc(c.memo||'')+'" oninput="FM().classes['+ci+'].memo=this.value"></td>':'')+
   '<td><button class="rm" onclick="nwDelClass('+ci+')">삭제</button></td></tr>'});
  h+='</tbody></table></div><div class="conflict" id="nConflict">한 학급에 이용 기간이 다른 프로필을 배치할 수 없습니다. 다른 학급에 배정해 주세요.</div><div class="stbar" id="nStat">'+statusHtml(cs)+'</div><div class="cfoot"><button class="addc" onclick="nwAddClass()">+ 학급 추가</button></div></div>';
  $('nCls').innerHTML=h;updateNotice()}
+function cst(c){var v=(c.start===null||c.start===undefined)?FM().start:c.start;return v||null}
 function isoOk(v){return /^\d{4}-/.test(v||'')}
 function freeMonths(start,months){if(!isoOk(start)||!(months>0))return 0;var st=parse(start),en=parse(endCalc(start,months)),n=0;
  for(var y=st.getFullYear();y<=en.getFullYear();y++){var j=new Date(y,6,1);if(st<j&&j<=en)n++}return n}
-function effHtml(c,cs){if(!isoOk(c.start))return '';var ks=cs.filter(function(k){return(c.counts[k.key]||0)>0});if(!ks.length)return '';
- var ef=ks.map(function(k){return{k:k,e:k.months+freeMonths(c.start,k.months)}});var bonus=ef.some(function(x){return x.e>x.k.months});var same=ef.every(function(x){return x.e===ef[0].e});
+function effHtml(c,cs){if(!isoOk(cst(c)))return '';var ks=cs.filter(function(k){return(c.counts[k.key]||0)>0});if(!ks.length)return '';
+ var ef=ks.map(function(k){return{k:k,e:k.months+freeMonths(cst(c),k.months)}});var bonus=ef.some(function(x){return x.e>x.k.months});var same=ef.every(function(x){return x.e===ef[0].e});
  return '<span class="eff'+(bonus?' b':'')+'">실사용 '+(same?ef[0].e+'개월':ef.map(function(x){return colLabel(x.k)+' '+x.e+'개월'}).join(' · '))+'</span>'}
 function updateEff(ci){var el=$('effw'+ci);if(el)el.innerHTML=effHtml(FM().classes[ci],cols());updateNotice()}
 function freeGroups(list){var g={};list.forEach(function(x){if(x.free>0)(g[x.free]=g[x.free]||[]).push(x.name)});return Object.keys(g).map(function(k){return g[k].join(', ')+' 학급에 여름방학 '+k+'개월 무료 제공이 적용되었습니다.'})}
 function noticeHtml(t){return t.length?'<div class="info" style="margin-top:10px">'+t.map(esc).join('<br>')+'</div>':''}
 function updateNotice(){var el=$('nNotice');if(!el)return;var cs=cols();
- var list=FM().classes.map(function(c,ci){var f=0;if(isoOk(c.start)){var ks=cs.filter(function(k){return(c.counts[k.key]||0)>0});ks.forEach(function(k){f=Math.max(f,freeMonths(c.start,k.months))})}return{name:c.name.trim()||(ci+1)+'번째',free:f}});
+ var list=FM().classes.map(function(c,ci){var f=0;if(isoOk(cst(c))){var ks=cs.filter(function(k){return(c.counts[k.key]||0)>0});ks.forEach(function(k){f=Math.max(f,freeMonths(cst(c),k.months))})}return{name:c.name.trim()||(ci+1)+'번째',free:f}});
  el.innerHTML=noticeHtml(freeGroups(list))}
 function nwAddClass(){FM().classes.push({id:++FM().cid,name:'',start:null,counts:{},ext:false,add:false,memo:''});renderClassTable()}
 function nwDelClass(ci){if(FM().classes.length<=1)return;FM().classes.splice(ci,1);renderClassTable()}
@@ -359,7 +359,6 @@ function updateNew(){var f=FM();if(!$('nGrand'))return;var g=0,seen={};
  f.rows.forEach(function(r,ri){var el=$('nM'+ri);var d=seen[r.pi+'_'+r.months]>1;el.style.color=d?'#d14':'';el.style.borderColor=d?'#d14':''});
  $('nGrand').textContent=won(g);
  if(f.start&&f.months>0){var fr=freeMonths(f.start,f.months);$('nEnd').textContent=koDate(endCalc(f.start,f.months+fr));$('nEff').innerHTML='<span class="eff'+(fr?' b':'')+'">'+(fr?'여름방학 무료 제공 혜택 적용 / ':'')+'실사용 '+(f.months+fr)+'개월</span>';$('nEndBox').style.display='flex'}else $('nEndBox').style.display='none'}
-function tglCalc(e){e.preventDefault();var b=$('nCalcBody'),o=b.style.display==='none';b.style.display=o?'block':'none';$('nCalcT').textContent='이곳을 클릭해 사용 종료일을 확인해 보세요 '+(o?'▴':'▾')}
 /* 달력 */
 function closeCals(){document.querySelectorAll('.calendar-popup').forEach(function(e){e.remove()})}
 document.addEventListener('click',closeCals);
@@ -379,27 +378,27 @@ function openCal(input,cur,pick,extras){closeCals();var pop=document.createEleme
  var top=r.bottom+4;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-4);
  pop.style.top=top+'px';pop.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px'}
 window.addEventListener('scroll',closeCals,true);window.addEventListener('resize',closeCals);
-function openStartCal(input,e){e.stopPropagation();openCal(input,FM().start,function(v){FM().start=v;input.value=koDate(v);updateNew()})}
-function openClassCal(input,ci,e){e.stopPropagation();openCal(input,FM().classes[ci].start,function(v){FM().classes[ci].start=v;input.value=clsDate(v);updateEff(ci)},function(cur){
- return '<div class="cal-note">정확한 사용 시작일을 모르시면<br>대략적인 일자를 선택해 주세요.</div>'})}
+function openStartCal(input,e){e.stopPropagation();openCal(input,FM().start,function(v){FM().start=v;input.value=koDate(v);renderClassTable();updateNew()})}
+function openClassCal(input,ci,e){e.stopPropagation();openCal(input,cst(FM().classes[ci])||(FM().classes[ci].start==='undecided'?'undecided':null),function(v){FM().classes[ci].start=v;input.value=clsDate(v);updateEff(ci)},function(cur){
+ return '<div class="cal-note">정확한 사용 시작일을 모르시면<br>대략적인 일자를 선택해 주세요.</div><button data-x="undecided" class="'+(cur==='undecided'?'on':'')+'">미정</button>'})}
 function nwCommit(){var f=FM(),cs=cols(),msg='',ex=S.type==='exist';var tot=f.rows.reduce(function(a,r){return a+r.students},0);
  if(!tot)msg='제품과 학생 수를 입력해 주세요.';
  else if(f.rows.some(function(r){return r.students>0&&!(r.months>0)}))msg='이용 개월 수를 입력해 주세요.';
  else if(cs.some(function(c){return f.classes.reduce(function(a,x){return a+(x.counts[c.key]||0)},0)!==c.purchased}))msg='모든 학생을 학급에 배정해 주세요.';
  else if(S.type==='exist'&&!f.orgCode.trim())msg='기관 코드를 입력해 주세요.';
- else if(f.classes.some(function(c){return !c.name.trim()||!c.start}))msg='학급명과 사용 시작일을 입력해 주세요.';
+ else if(f.classes.some(function(c){return !c.name.trim()}))msg='학급명을 입력해 주세요.';
  else if(S.type==='exist'&&f.classes.some(function(c){return!c.ext&&!c.add}))msg='학급별로 기간 연장 또는 학생 추가를 선택해 주세요.';
  else{var nm=f.classes.map(function(c){return c.name.trim()});if(nm.some(function(n,i){return nm.indexOf(n)!==i}))msg='학급명이 중복되었어요.'}
  var m=$('nMsg');m.textContent=msg;m.classList.toggle('show',!!msg);if(msg){m.scrollIntoView({block:'center',behavior:'smooth'});return}
  var n=0,items=[];f.classes.forEach(function(c){cs.forEach(function(k){var cnt=c.counts[k.key]||0;if(cnt<=0)return;
-  var fr=freeMonths(c.start,k.months);items.push({id:(ex?'ex':'new')+Date.now()+'_'+n++,kind:ex?(c.ext&&c.add?'renew':c.ext?'extend':'add'):'new',code:ex?f.orgCode.trim():undefined,memo:ex?(c.memo||'').trim():'',cls:c.name.trim(),pi:k.pi,months:k.months,free:fr,students:cnt,from:0,start:c.start,end:isoOk(c.start)?endCalc(c.start,k.months+fr):null,amount:price(k.pi)*k.months*cnt,excl:[]})})});
+  var cs0=cst(c)||'undecided',fr=freeMonths(cs0,k.months);items.push({id:(ex?'ex':'new')+Date.now()+'_'+n++,kind:ex?(c.ext&&c.add?'renew':c.ext?'extend':'add'):'new',code:ex?f.orgCode.trim():undefined,memo:ex?(c.memo||'').trim():'',cls:c.name.trim(),pi:k.pi,months:k.months,free:fr,students:cnt,from:0,start:cs0,end:isoOk(cs0)?endCalc(cs0,k.months+fr):null,amount:price(k.pi)*k.months*cnt,excl:[]})})});
  S.cart=items;updateBar();go(2)}
 
 /* ───────── 3. 견적 내역 · 학급 정보 자동 입력 ───────── */
 var KIND={new:'신규 구매',renew:'연장·추가',extend:'기간 연장',add:'학생 추가',addsubj:'신규 과목'};
 function total(){return S.cart.reduce(function(a,c){return a+c.amount},0)}
 function noteOf(x){if(x.kind==='extend'&&x.from!==x.students)return x.from+' → '+x.students+'명';return ''}
-function lines(items){var g={},out=[];(items||S.cart).forEach(function(x){var k=x.pi+'|'+x.kind+'|'+x.months+'|'+(x.free||0);if(!g[k]){g[k]={key:k,pi:x.pi,kind:x.kind,months:x.months,free:x.free||0,students:0,amount:0};out.push(g[k])}g[k].students+=x.students;g[k].amount+=x.amount});
+function lines(items,byFree){var g={},out=[];(items||S.cart).forEach(function(x){var k=x.pi+'|'+x.kind+'|'+x.months+'|'+(byFree?(x.free||0):0);if(!g[k]){g[k]={key:k,pi:x.pi,kind:x.kind,months:x.months,free:x.free||0,students:0,amount:0};out.push(g[k])}g[k].students+=x.students;g[k].amount+=x.amount});
  out.sort(function(a,b){return a.pi!==b.pi?a.pi-b.pi:a.kind!==b.kind?(a.kind<b.kind?-1:1):a.months!==b.months?a.months-b.months:a.free-b.free});return out.map(function(l){l.price=l.amount/(l.months*l.students);return l})}
 function renderP2(){var L=lines();var h='<div class="card"><h2>견적 내역</h2>'+((progNote()||S.code)?'<div class="sub">'+(progNote()?'참여 사업: <b>'+esc(progNote())+'</b>':'')+(progNote()&&S.code?' · ':'')+(S.code?'연수 할인 10% 적용':'')+'</div>':'');
  if(!L.length)h+='<div class="info">담은 항목이 없어요. 이전 화면에서 항목을 담아 주세요.</div>';
@@ -410,16 +409,19 @@ function renderP2(){var L=lines();var h='<div class="card"><h2>견적 내역</h2
  if(S.cart.length){var order=[];S.cart.forEach(function(x){var k=(x.code||'')+'|'+x.cls;if(order.indexOf(k)<0)order.push(k)});
  var rows=S.cart.slice().sort(function(a,b){return order.indexOf((a.code||'')+'|'+a.cls)-order.indexOf((b.code||'')+'|'+b.cls)});
  var span={};rows.forEach(function(x){var k=(x.code||'')+'|'+x.cls;span[k]=(span[k]||0)+1});
- h+='<div class="card"><div class="row"><h2 class="grow">학급 정보</h2><span class="tg">자동 입력</span></div><div class="sub">입력하신 내용으로 채워졌어요.</div><div class="tblw"><table style="table-layout:fixed;min-width:560px"><colgroup><col style="width:24%"><col style="width:14%"><col><col style="width:15%"><col style="width:19%"></colgroup><tr><th colspan="2">학급 - 과목</th><th>변경 내용</th><th class="c">학생 수</th><th>종료일</th></tr>'+
+ h+='<div class="card"><div class="row"><h2 class="grow">학급 정보</h2><span class="tg">자동 입력</span></div><div class="sub">입력하신 내용으로 채워졌어요.</div><div class="tblw"><table style="table-layout:fixed;min-width:820px"><colgroup><col style="width:15%"><col style="width:9%"><col style="width:15%"><col style="width:8%"><col style="width:15%"><col style="width:14%"><col style="width:24%"></colgroup><tr><th colspan="2">학급 - 과목</th><th>변경 내용</th><th class="c">학생 수</th><th>사용 시작일</th><th>종료일</th><th>실사용 기간</th></tr>'+
   rows.map(function(x,i){var k=(x.code||'')+'|'+x.cls;var first=i===0||(rows[i-1].code||'')+'|'+rows[i-1].cls!==k;
    return '<tr'+(first&&i>0?' style="border-top:2px solid #eee"':'')+'>'+(first?'<td rowspan="'+span[k]+'" style="font-weight:700;font-size:14px;vertical-align:middle;white-space:normal;border-bottom:1px solid #f0f0f0">'+esc(x.cls)+(x.memo?'<div class="sub" style="font-weight:400;font-size:12px;margin-top:4px">요청: '+esc(x.memo)+'</div>':'')+'</td>':'')+
-   '<td>'+badge(x.pi).replace('>'+PRODUCTS[x.pi].name+'<','>'+PRODUCTS[x.pi].short+'<')+'</td><td style="white-space:normal">'+changeText(x)+'</td><td class="c">'+x.students+'명</td><td>'+endTxt(x)+'</td></tr>'}).join('')+'</table></div></div>'}
+   '<td>'+badge(x.pi).replace('>'+PRODUCTS[x.pi].name+'<','>'+PRODUCTS[x.pi].short+'<')+'</td><td style="white-space:normal">'+changeText(x)+'</td><td class="c">'+x.students+'명</td><td><div class="date-input-wrap"><input type="text" class="cd" readonly placeholder="미정" value="'+clsDate(x.start)+'" onclick="p2Cal(this,\''+x.id+'\',event)"></div></td><td>'+endTxt(x)+'</td><td style="white-space:normal">'+effChip(x)+'</td></tr>'}).join('')+'</table></div></div>'}
  h+='<div class="row" style="justify-content:space-between"><button class="btn" onclick="go(1)">← 이전</button><button class="btn o" '+(S.cart.length?'':'disabled')+' onclick="go(3)">다음: 구매 방법 안내 →</button></div>';
  $('p2').innerHTML=h}
+function effChip(x){var fr=x.free||0;return '<span class="eff'+(fr?' b':'')+'" style="margin-left:0;white-space:normal">'+(fr?'여름방학 무료 제공 혜택 적용 / ':'')+'실사용 '+(x.months+fr)+'개월</span>'}
+function p2Cal(input,id,e){e.stopPropagation();var x=S.cart.filter(function(y){return y.id===id})[0];if(!x)return;
+ openCal(input,x.start,function(v){x.start=v;x.free=freeMonths(v,x.months);x.end=isoOk(v)?endCalc(v,x.months+x.free):null;renderP2()},function(cur){return '<div class="cal-note">정확한 사용 시작일을 모르시면<br>대략적인 일자를 선택해 주세요.</div><button data-x="undecided" class="'+(cur==='undecided'?'on':'')+'">미정</button>'})}
 function endTxt(x){return x.end?dot(x.end):'미정'}
-function changeText(x){var f=x.free?' + 여름방학 무료 '+x.free+'개월':'';
+function changeText(x){var f='';
  if(x.kind==='extend')return '기간 연장 '+x.months+'개월'+f;if(x.kind==='add')return '학생 추가 · '+x.months+'개월'+f;if(x.kind==='renew')return '연장·추가 '+x.months+'개월'+f;return '신규 '+x.months+'개월'+f}
-function delGroup(k){S.cart=S.cart.filter(function(x){return(x.pi+'|'+x.kind+'|'+x.months+'|'+(x.free||0))!==k});renderP2();updateBar()}
+function delGroup(k){S.cart=S.cart.filter(function(x){return(x.pi+'|'+x.kind+'|'+x.months+'|0')!==k});renderP2();updateBar()}
 
 /* ───────── 4. 구매 방법 안내 · 선택 ───────── */
 var GUIDE='card';
@@ -506,7 +508,7 @@ function clearSaved(){try{localStorage.removeItem(LS_Q);localStorage.removeItem(
 function resetAll(){S.prog='';S.progText='';S.code='';$('prog').value='';$('progCustom').style.display='none';$('progCustom').value='';$('codeIn').value='';$('codeMsg').textContent='';S.cart=[];S.type='';S.org=null;S.orgCode='';S.cls=null;S.open=null;S.draft=null;S.nw=newForm();S.nx=newEx();S.purchase='미정';S.quote=null;
  F={name:'',email:'',phone:'',purpose:'',agree:false,mk:false};C={known:'yes',budget:'',time:BUDGET_TIMES[0],agree:false};
  $('school').value='';$('region').value='';S.school='';S.region='';renderAgree();go(1);refreshSections()}
-function dlPdf(){var q=S.quote,L=lines(q.items);var d=new Date(q.issuedAt);var f=function(n){return n.toLocaleString('ko-KR')};
+function dlPdf(){var q=S.quote,L=lines(q.items,true);var d=new Date(q.issuedAt);var f=function(n){return n.toLocaleString('ko-KR')};
  var school=(q.region&&q.school.indexOf(q.region)!==0?q.region+' ':'')+q.school;
  var T='border:1px solid #bbb;padding:7px 10px;',LB='background:#f0f0f0;font-weight:600;text-align:center;',C='text-align:center;';
  var td='border:1px solid #bbb;padding:7px 6px;text-align:center;font-size:12px;vertical-align:middle;';
